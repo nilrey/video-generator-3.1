@@ -127,7 +127,8 @@ class Stage:
     """Одна сцена stage. prev: Stage предыдущей сцены (если в ill_params continue=true)."""
 
     def __init__(s, spec, sc, prev=None, k=1.0):
-        """Собрать сцену: объекты (с наследованием при continue), события, время фаз и пол."""
+        """Собрать сцену: объекты (с наследованием при continue), события, время фаз и пол.
+        keep: список id прошлых предметов, которые остаются; остальные плавно скрываются в начале сцены."""
         s.spec, s.sc, s.k = spec, sc, k
         s.dur = max(0.01, sc["end"] - sc["start"])
         inherit = prev is not None and bool(spec.get("continue"))
@@ -161,6 +162,17 @@ class Stage:
             ease = EASE[e.get("ease", "smooth")]
             for pn, v in e["set"].items():
                 s.ev.setdefault((e["obj"], pn), []).append((t0, dur, v, ease))
+        # keep: предметы прошлых сцен вне списка (и повторно не объявленные) скрываются автоматически
+        if inherit and spec.get("keep") is not None:
+            kp = set(spec["keep"]) | {o["id"] for o in spec.get("objects", [])}
+            gone = {i for i in prev.objs if i not in kp}
+            for i, o in s.objs.items():  # связь без одного из концов тоже скрывается
+                if REG[o["type"]]["full"] and (o["init"]["from"].partition(".")[0] in gone
+                                               or o["init"]["to"].partition(".")[0] in gone):
+                    gone.add(i)
+            for i in gone:
+                if s.objs[i]["init"]["alpha"] > 0.004:
+                    s.ev.setdefault((i, "alpha"), []).append((0.0, 0.5, 0.0, EASE["smooth"]))
         for lst in s.ev.values():
             lst.sort(key=lambda r: r[0])
         s._order = sorted(s.objs, key=lambda i: (s.objs[i]["z"], s.objs[i]["n"]))
@@ -243,7 +255,8 @@ def _okval(pd, v):
 
 def check_params(p, words=None, prev_objs=None):
     """Проверка ill_params сцены stage. Возвращает список ошибок (пусто = все хорошо).
-    words: слова сцены (для проверки ключа word); prev_objs: {id: type} с прошлых сцен при continue."""
+    words: слова сцены (для проверки ключа word); prev_objs: {id: type} с прошлых сцен при continue.
+    Для continue обязателен keep; новые предметы continue-сцены объявляются с alpha 0."""
     err = []
     if not isinstance(p, dict):
         return ["ill_params: ожидался объект"]
@@ -255,6 +268,19 @@ def check_params(p, words=None, prev_objs=None):
         err.append("floor: число 300..900")
     if p.get("theme") is not None and p["theme"] not in THEMES:
         err.append("theme: неизвестная тема %r" % p["theme"])
+    # keep: список id прошлых предметов, которые остаются в сцене
+    keep = p.get("keep")
+    if cont and keep is None:
+        err.append("keep: для continue нужен список id предметов прошлых сцен, которые остаются (пустой список, если убираются все)")
+    elif not cont and keep is not None:
+        err.append("keep: допустим только вместе с continue")
+    elif keep is not None:
+        if not isinstance(keep, list) or not all(isinstance(i, str) for i in keep):
+            err.append("keep: ожидался список строк id")
+        else:
+            for i in keep:
+                if i not in prev:
+                    err.append("keep: нет предмета %r в прошлых сценах группы" % i)
     objs = p.get("objects", [])
     if not isinstance(objs, list) or (not objs and not cont):
         err.append("objects: нужен непустой список")
@@ -279,6 +305,9 @@ def check_params(p, words=None, prev_objs=None):
             err.append("%s: нужен at [x, y]" % tag)
         if "at" in o and not (isinstance(o["at"], list) and len(o["at"]) == 2 and all(_isnum(v) for v in o["at"])):
             err.append("%s: at должен быть [x, y]" % tag)
+        # новый предмет continue-сцены не должен быть виден с первого кадра
+        if cont and not spec["full"] and oid not in prev and (o.get("params") or {}).get("alpha") != 0:
+            err.append("%s: новый предмет %s в continue-сцене объявляйте с alpha 0, а показывайте событием" % (tag, oid))
         allp = dict(COMMON)
         allp.update(spec["params"])
         for pn, v in (o.get("params") or {}).items():

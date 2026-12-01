@@ -31,12 +31,11 @@ python -m stage.gate stage/objects/input_vector.py --preview p.png --add
 
 
 54 $SERIES_NAME = "neuronets_brief"; python -m vg check  $SERIES_NAME 10                                                                                                                                                                                                 
-Ответ на 54 :
-10: ОШИБКИ
-  ошибка: сцена 5 (prediction): stage: objects[0]: параметр value=0 вне допустимого
-  ошибка: сцена 5 (prediction): stage: связь lnk4: from='act.bottom' не указывает на точку объекта
-  внимание: сцена 1 (signal_start): в text 14 слов, рекомендуется от 15
-  внимание: сцена 2 (weights_mult): в text 12 слов, рекомендуется от 15 
 
+python -m vg check neuronets_brief 11
+11: ОШИБКИ
+  ошибка: сцена 1 (forward_loss): stage: рамки pred (prediction_card) и loss (loss_meter) пересекаются около 0.0 с: сдвиньте, уменьшите scale или уберите ненужный предмет (не включайте его в keep либо alpha 0)
+  ошибка: сцена 2 (backward_flow): stage: objects[0]: новый предмет back в continue-сцене объявляйте с alpha 0, а показывайте событием
+  ошибка: сцена 3 (weights): stage: objects[0]: новый предмет wmat в continue-сцене объявляйте с alpha 0, а показывайте событием
+  ошибка: сцена 4 (deriv): stage: objects[0]: новый предмет curve в continue-сцене объявляйте с alpha 0, а показывайте событием
 
-  python -m vg check neuronets_brief 10

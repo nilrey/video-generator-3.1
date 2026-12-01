@@ -6,6 +6,7 @@ from pathlib import Path
 from vg import rules
 from vg.ills import canon, find
 from vg.timeline import words_of
+from stage import check_params as stage_check, geom_check
 
 REQ = ("key", "ill", "title", "tag", "text", "tts_text")
 TXT = ("text", "tts_text", "title", "tag")
@@ -56,7 +57,7 @@ def prompt_vars(lim):
     }
 
 def check_doc(doc, lim=None):
-    """Главная проверка документа: (ошибки, предупреждения); для stage вызывает stage.check_params с учетом continue и слов текста."""
+    """Главная проверка документа: (ошибки, предупреждения); для stage вызывает check_params и geom_check."""
     lim = lim or limits_of(None)
     err, warn = [], []
     scenes = doc.get("scenes") if isinstance(doc, dict) else None
@@ -68,6 +69,7 @@ def check_doc(doc, lim=None):
     seen = set()
     ills = []
     stage_ids = {}
+    prev_stg = None  # Stage прошлой сцены для проверки геометрии при continue
     for i, s in enumerate(scenes):
         if not isinstance(s, dict):
             err.append(f"scene[{i}]: должен быть объектом")
@@ -94,23 +96,32 @@ def check_doc(doc, lim=None):
             except (ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
                 err.append(f"{w}: ill_params: {e}")
         if ill == "stage":
-            from stage import check_params as stage_check
             sp = s.get("ill_params") or {}
-            ws, _ = words_of(s["text"])
-            known = stage_ids if sp.get("continue") else {}
-            for e in stage_check(sp, ws, known):
+            ws, td = words_of(s["text"])
+            cont = bool(sp.get("continue"))
+            known = stage_ids if cont else {}
+            errs = stage_check(sp, ws, known)
+            for e in errs:
                 err.append(f"{w}: stage: {e}")
+            # геометрия: только если схема верна и для continue есть прошлая сцена stage
+            if not errs and (not cont or prev_stg is not None):
+                ge, prev_stg = geom_check(sp, ws, td + 0.5, prev_stg if cont else None)
+                for e in ge:
+                    err.append(f"{w}: stage: {e}")
+            else:
+                prev_stg = None
             stage_ids = dict(known)
             stage_ids.update({o["id"]: o["type"] for o in sp.get("objects", [])
                               if isinstance(o, dict) and "id" in o and "type" in o})
         else:
             stage_ids = {}
+            prev_stg = None
         c = s.get("color", [124, 92, 255])
         if not (isinstance(c, list) and len(c) == 3 and all(isinstance(v, int) and 0 <= v <= 255 for v in c)):
             err.append(f"{w}: color должен быть [r,g,b] 0-255")
         for f in TXT:
-            if "ё" in s[f].lower():
-                err.append(f"{w}: буква ё в поле {f}")
+            if "\u0451" in s[f].lower():  # запрет буквы е с двумя точками
+                err.append(f"{w}: запрещенная буква е с двумя точками в поле {f}")
         if len(s["title"]) > lim["title"]:
             err.append(f"{w}: title {len(s['title'])} символов, максимум {lim['title']}")
         if s["title"] != s["title"].upper():

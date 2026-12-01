@@ -8,3 +8,7 @@ from . import input_vector
 from . import prediction_card
 from . import gradient_arrow
 from . import loss_meter
+from . import weight_dial
+from . import error_signal
+from . import chain_rule
+from . import weight_knob

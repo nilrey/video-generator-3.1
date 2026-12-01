@@ -1,0 +1,309 @@
+{
+  "scenes": [
+    {
+      "key": "intro",
+      "ill": "intro",
+      "title": "ПУТЬ СИГНАЛА В СЕТИ",
+      "tag": "forward pass за 60 секунд",
+      "color": [34, 211, 238],
+      "text": "Один проход слева направо — и сеть выдает ответ, но еще не знает, верный ли он. Разберем прямой проход.",
+      "tts_text": "Один проход слева направо — и сеть выдает ответ, но еще не знает, верный ли он. Разберем прямой проход."
+    },
+    {
+      "key": "forward_pass_stage_1",
+      "ill": "stage",
+      "title": "ВХОДНЫЕ ДАННЫЕ",
+      "tag": "признаки на входе",
+      "color": [77, 163, 255],
+      "text": "Входные данные — это признаки объекта: размер, цвет, вес. Они поступают на первый слой сети, где начинается прямой проход.",
+      "tts_text": "Входные данные — это признаки объекта: размер, цвет, вес. Они поступают на первый слой сети, где начинается прямой проход.",
+      "ill_params": {
+        "theme": "cyan",
+        "floor": 780,
+        "objects": [
+          {
+            "id": "input_vector",
+            "type": "input_vector",
+            "at": [270, 220],
+            "params": { "cells": 4, "filled": 0.0, "alpha": 0 },
+            "z": 0,
+            "scale": 1.2
+          },
+          {
+            "id": "badge_input",
+            "type": "badge",
+            "at": [270, 140],
+            "params": { "label": "вход", "alpha": 0 },
+            "z": 0
+          }
+        ],
+        "events": [
+          {
+            "word": "Входные",
+            "obj": "input_vector",
+            "set": { "alpha": 1 },
+            "dur": 0.5,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "поступают",
+            "obj": "badge_input",
+            "set": { "alpha": 1 },
+            "dur": 0.5,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "данные",
+            "obj": "input_vector",
+            "set": { "filled": 1.0 },
+            "dur": 0.6,
+            "ease": "smooth",
+            "after": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "forward_pass_stage_2",
+      "ill": "stage",
+      "title": "УМНОЖЕНИЕ И СУММА",
+      "tag": "веса и сложение",
+      "color": [123, 97, 255],
+      "text": "Каждый вход умножается на свой вес, и все произведения складываются в узле суммы. Так сигнал движется к следующему слою.",
+      "tts_text": "Каждый вход умножается на свой вес, и все произведения складываются в узле суммы. Так сигнал движется к следующему слою.",
+      "ill_params": {
+        "theme": "cyan",
+        "continue": true,
+        "keep": ["input_vector", "badge_input"],
+        "objects": [
+          {
+            "id": "weight_box",
+            "type": "weight_box",
+            "at": [270, 420],
+            "params": { "rows": 4, "count": 4, "alpha": 0 },
+            "z": 0,
+            "scale": 0.7
+          },
+          {
+            "id": "sum_node",
+            "type": "sum_node",
+            "at": [270, 680],
+            "params": { "level": 0.0, "label": "сумма", "alpha": 0 },
+            "z": 0,
+            "scale": 0.9
+          },
+          {
+            "id": "link_input_sum",
+            "type": "link",
+            "params": {
+              "from": "input_vector.bottom",
+              "to": "sum_node.top",
+              "progress": 0.0,
+              "flow": 0.0
+            },
+            "z": -1
+          }
+        ],
+        "events": [
+          {
+            "word": "умножается",
+            "obj": "weight_box",
+            "set": { "alpha": 1 },
+            "dur": 0.5,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "складываются",
+            "obj": "sum_node",
+            "set": { "alpha": 1 },
+            "dur": 0.5,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "вес",
+            "obj": "link_input_sum",
+            "set": { "progress": 1.0 },
+            "dur": 0.6,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "складываются",
+            "obj": "link_input_sum",
+            "set": { "flow": 1.0 },
+            "dur": 0.6,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "суммы",
+            "obj": "sum_node",
+            "set": { "level": 1.0 },
+            "dur": 0.5,
+            "ease": "smooth",
+            "after": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "forward_pass_stage_3",
+      "ill": "stage",
+      "title": "АКТИВАЦИЯ",
+      "tag": "нелинейность",
+      "color": [46, 216, 163],
+      "text": "К сумме применяется функция активации, например ReLU. Она добавляет нелинейность и позволяет сети учить сложные зависимости.",
+      "tts_text": "К сумме применяется функция активации, например Релу. Она добавляет нелинейность и позволяет сети учить сложные зависимости.",
+      "ill_params": {
+        "theme": "cyan",
+        "continue": true,
+        "keep": ["sum_node", "link_input_sum"],
+        "objects": [
+          {
+            "id": "activation_curve",
+            "type": "activation_curve",
+            "at": [270, 300],
+            "params": { "progress": 0.0, "alpha": 0 },
+            "z": 0,
+            "scale": 0.8
+          },
+          {
+            "id": "link_sum_act",
+            "type": "link",
+            "params": {
+              "from": "sum_node.top",
+              "to": "activation_curve.bottom",
+              "progress": 0.0,
+              "flow": 0.0
+            },
+            "z": -1
+          }
+        ],
+        "events": [
+          {
+            "word": "применяется",
+            "obj": "activation_curve",
+            "set": { "alpha": 1 },
+            "dur": 0.5,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "ReLU",
+            "obj": "link_sum_act",
+            "set": { "progress": 1.0 },
+            "dur": 0.6,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "ReLU",
+            "obj": "link_sum_act",
+            "set": { "flow": 1.0 },
+            "dur": 0.6,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "нелинейность",
+            "obj": "activation_curve",
+            "set": { "progress": 1.0 },
+            "dur": 0.8,
+            "ease": "smooth",
+            "after": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "forward_pass_stage_4",
+      "ill": "stage",
+      "title": "ПРЕДСКАЗАНИЕ",
+      "tag": "ответ на выходе",
+      "color": [255, 181, 71],
+      "text": "После нескольких слоев сеть выдает предсказание, например вероятность класса. Это и есть результат прямого прохода.",
+      "tts_text": "После нескольких слоев сеть выдает предсказание, например вероятность класса. Это и есть результат прямого прохода.",
+      "ill_params": {
+        "theme": "cyan",
+        "continue": true,
+        "keep": ["activation_curve", "link_sum_act"],
+        "objects": [
+          {
+            "id": "prediction_card",
+            "type": "prediction_card",
+            "at": [270, 650],
+            "params": { "value": 0.62, "label": "кот", "alpha": 0 },
+            "z": 0,
+            "scale": 0.9
+          },
+          {
+            "id": "link_act_pred",
+            "type": "link",
+            "params": {
+              "from": "activation_curve.bottom",
+              "to": "prediction_card.top",
+              "progress": 0.0,
+              "flow": 0.0
+            },
+            "z": -1
+          }
+        ],
+        "events": [
+          {
+            "word": "выдает",
+            "obj": "prediction_card",
+            "set": { "alpha": 1 },
+            "dur": 0.5,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "предсказание",
+            "obj": "link_act_pred",
+            "set": { "progress": 1.0 },
+            "dur": 0.6,
+            "ease": "smooth",
+            "after": 0
+          },
+          {
+            "word": "предсказание",
+            "obj": "link_act_pred",
+            "set": { "flow": 1.0 },
+            "dur": 0.6,
+            "ease": "smooth",
+            "after": 0
+          }
+        ]
+      }
+    },
+    {
+      "key": "outro",
+      "ill": "outro",
+      "title": "ЧТО ДАЛЬШЕ",
+      "tag": "обратное распространение",
+      "color": [255, 92, 138],
+      "text": "Подписывайся, чтобы не пропустить следующий ролик про обратное распространение.",
+      "tts_text": "Подписывайся, чтобы не пропустить следующий ролик про обратное распространение."
+    }
+  ],
+  "missing": [
+    {
+      "name": "loss_meter",
+      "purpose": "показать ошибку сети после прямого прохода",
+      "look": "Полукруглый индикатор с крупной цифрой ошибки в центре. Шкала от зеленого к красному, стрелка указывает уровень. При высокой ошибке индикатор пульсирует красным.",
+      "states": "value (0-1) — уровень ошибки; pulse (0-1) — яркость пульсации; label (строка) — подпись над шкалой",
+      "anchors": "bottom, top"
+    },
+    {
+      "name": "gradient_arrow",
+      "purpose": "показать путь обратного распространения ошибки",
+      "look": "Изогнутая стрелка с градиентом от красного к синему, по ней бегут светящиеся частицы. Стрелка прорисовывается постепенно.",
+      "states": "progress (0-1) — степень прорисовки; flow (0-1) — интенсивность частиц; reverse (да/нет) — направление частиц",
+      "anchors": "head, tail"
+    }
+  ]
+}
