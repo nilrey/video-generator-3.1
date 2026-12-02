@@ -13,10 +13,14 @@
 
 - [ ] `python -m vg prompt scenes <имя> 01 --out p.md`
 - [ ] `p.md` -> LLM -> `series/<имя>/scenes/01.json` (чистый JSON)
-- [ ] есть `missing`? Для каждого предмета: запись в `prompts/create_object.md` вместо `{MISSING_ITEM}` -> LLM -> `stage/objects/<имя>.py` -> `python -m stage.gate stage/objects/<имя>.py --preview p.png` -> посмотреть превью -> добавить имя в `stage/objects/__init__.py`
+- [ ] есть `missing`? Для каждого предмета: 
+        запись в `prompts/create_object.md` вместо `{MISSING_ITEM}` -> генерация промптов для новых объектов пачкой `python -m stage.newobj series/neuronets_brief/scenes/10.json --out prompts_out` ->
+        в LLM по одному -> `stage/objects/<имя>.py` -> 
+        `python -m stage.gate stage/objects/<имя>.py --preview p.png` -> посмотреть превью -> 
+        добавить имя в `stage/objects/__init__.py` -> `python -m stage.gate stage/objects/weight_box.py --preview stage/objects_preview/weight_box.png --add`
 - [ ] `python -m vg check <имя> 01`, исправить ошибки
 - [ ] `python -m vg stills <имя> 01`, посмотреть `out/01/stills/sheet.png`
-- [ ] `python -m vg all <имя> 01`
+- [ ] `python -m vg all <имя> 01` , сгенерировать видео
 - [ ] проверить `series/<имя>/dist/01/`
 
 ## Один ролик по готовому примеру
