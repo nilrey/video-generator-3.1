@@ -1,0 +1,12 @@
+{
+  "lang": "en",
+  "style": "default",
+  "engine": "silero",
+  "voice": "eugene",
+  "rate": 1.0,
+  "count": 10,
+  "max_dur": 60,
+  "brief": "What is the Internet, 10 short videos for beginners",
+  "limits": {},
+  "mode": "stage"
+}

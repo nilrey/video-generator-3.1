@@ -1,0 +1,57 @@
+{
+  "key": "backprop",
+  "ill": "stage",
+  "title": "ОШИБКА ИДЕТ НАЗАД",
+  "tag": "доли ошибки по весам",
+  "color": [255, 92, 138],
+  "idea": "Ошибка рождается на выходе, течет вниз по связям к каждому нейрону, а яркость потока показывает долю каждой связи.",
+  "text": "Ошибка идет по сети в обратную сторону, от выхода к входу. На каждом слое она делится между весами по долям.",
+  "tts_text": "Ошибка идет по сети в обратную сторону, от выхода к входу. На каждом слое она делится между весами по долям.",
+  "ill_params": {
+    "theme": "rose",
+    "floor": 780,
+    "objects": [
+      {"id": "k_out", "type": "badge", "at": [270, 125], "params": {"alpha": 0, "scale": 0.8, "label": "ошибка на выходе"}},
+      {"id": "loss", "type": "loss_meter", "at": [270, 230], "params": {"alpha": 0, "scale": 0.7, "value": 0.85, "pulse": 1, "label": "ошибка"}},
+      {"id": "b1", "type": "sum_node", "at": [150, 440], "params": {"alpha": 0, "scale": 0.5, "level": 0.2, "label": ""}},
+      {"id": "b2", "type": "sum_node", "at": [390, 440], "params": {"alpha": 0, "scale": 0.5, "level": 0.2, "label": ""}},
+      {"id": "a1", "type": "sum_node", "at": [100, 640], "params": {"alpha": 0, "scale": 0.5, "level": 0.2, "label": ""}},
+      {"id": "a2", "type": "sum_node", "at": [270, 640], "params": {"alpha": 0, "scale": 0.5, "level": 0.2, "label": ""}},
+      {"id": "a3", "type": "sum_node", "at": [440, 640], "params": {"alpha": 0, "scale": 0.5, "level": 0.2, "label": ""}},
+      {"id": "k_sh", "type": "badge", "at": [270, 745], "params": {"alpha": 0, "scale": 0.8, "label": "доля на вес"}},
+
+      {"id": "lo1", "type": "link", "z": -1, "params": {"from": "loss.bottom", "to": "b1.top", "progress": 0, "flow": 0}},
+      {"id": "lo2", "type": "link", "z": -1, "params": {"from": "loss.bottom", "to": "b2.top", "progress": 0, "flow": 0}},
+      {"id": "l11", "type": "link", "z": -1, "params": {"from": "b1.bottom", "to": "a1.top", "progress": 0, "flow": 0}},
+      {"id": "l12", "type": "link", "z": -1, "params": {"from": "b1.bottom", "to": "a2.top", "progress": 0, "flow": 0}},
+      {"id": "l13", "type": "link", "z": -1, "params": {"from": "b1.bottom", "to": "a3.top", "progress": 0, "flow": 0}},
+      {"id": "l21", "type": "link", "z": -1, "params": {"from": "b2.bottom", "to": "a1.top", "progress": 0, "flow": 0}},
+      {"id": "l22", "type": "link", "z": -1, "params": {"from": "b2.bottom", "to": "a2.top", "progress": 0, "flow": 0}},
+      {"id": "l23", "type": "link", "z": -1, "params": {"from": "b2.bottom", "to": "a3.top", "progress": 0, "flow": 0}}
+    ],
+    "events": [
+      {"word": "Ошибка", "obj": "loss", "set": {"alpha": 1}, "dur": 0.5, "ease": "ease_out"},
+      {"word": "Ошибка", "obj": "k_out", "set": {"alpha": 1}, "dur": 0.5},
+      {"word": "обратную", "obj": "b1", "set": {"alpha": 1, "level": 0.9}, "dur": 0.6},
+      {"word": "обратную", "obj": "b2", "set": {"alpha": 1, "level": 0.9}, "dur": 0.6},
+      {"word": "обратную", "obj": "lo1", "set": {"progress": 1, "flow": 0.9}, "dur": 0.8},
+      {"word": "обратную", "obj": "lo2", "set": {"progress": 1, "flow": 0.9}, "dur": 0.8},
+      {"word": "входу", "obj": "a1", "set": {"alpha": 1}, "dur": 0.5},
+      {"word": "входу", "obj": "a2", "set": {"alpha": 1}, "dur": 0.5},
+      {"word": "входу", "obj": "a3", "set": {"alpha": 1}, "dur": 0.5},
+      {"word": "слое", "obj": "l11", "set": {"progress": 1}, "dur": 0.6},
+      {"word": "слое", "obj": "l12", "set": {"progress": 1}, "dur": 0.6},
+      {"word": "слое", "obj": "l13", "set": {"progress": 1}, "dur": 0.6},
+      {"word": "слое", "obj": "l21", "set": {"progress": 1}, "dur": 0.6},
+      {"word": "слое", "obj": "l22", "set": {"progress": 1}, "dur": 0.6},
+      {"word": "слое", "obj": "l23", "set": {"progress": 1}, "dur": 0.6},
+      {"word": "делится", "obj": "l11", "set": {"flow": 0.9}, "dur": 0.5},
+      {"word": "делится", "obj": "l12", "set": {"flow": 0.3}, "dur": 0.5},
+      {"word": "делится", "obj": "l13", "set": {"flow": 0.6}, "dur": 0.5},
+      {"word": "делится", "obj": "l21", "set": {"flow": 0.3}, "dur": 0.5},
+      {"word": "делится", "obj": "l22", "set": {"flow": 0.8}, "dur": 0.5},
+      {"word": "делится", "obj": "l23", "set": {"flow": 0.5}, "dur": 0.5},
+      {"word": "долям", "obj": "k_sh", "set": {"alpha": 1}, "dur": 0.5}
+    ]
+  }
+}

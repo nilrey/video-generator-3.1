@@ -2,7 +2,7 @@ import argparse
 import sys
 
 from vg import pipeline, publish, series
-from vg.prompt import plan_prompt, scenes_prompt
+from vg.prompt import plan_prompt, scenes_prompt, story_prompt, story_of  # изменено: добавлены story_prompt, story_of
 
 
 def pick(a):
@@ -18,7 +18,14 @@ def c_new(a):
 
 def c_prompt(a):
     s = series.Sr(a.series)
-    text = plan_prompt(s) if a.kind == "plan" else scenes_prompt(s, a.id)
+    if a.kind == "plan":
+        text = plan_prompt(s)
+    elif a.kind == "story":  # изменено: промпт раскадровки
+        text = story_prompt(s, a.id)
+    else:
+        text = scenes_prompt(s, a.id)
+        if s.cfg.get("mode") == "stage" and story_of(s, a.id) is None:  # изменено: напоминание о раскадровке
+            print(f"внимание: нет раскадровки series/{a.series}/story/{a.id}.json, сюжет придет только из плана", file=sys.stderr)
     if a.out:
         open(a.out, "w", encoding="utf-8").write(text)
         print(f"записано: {a.out}")
@@ -98,7 +105,7 @@ def main():
     p.set_defaults(f=c_new)
 
     p = sub.add_parser("prompt")
-    p.add_argument("kind", choices=["plan", "scenes"])
+    p.add_argument("kind", choices=["plan", "story", "scenes"]);
     p.add_argument("series")
     p.add_argument("id", nargs="?")
     p.add_argument("--out")
@@ -120,8 +127,8 @@ def main():
         p.set_defaults(f=fn)
 
     a = ap.parse_args()
-    if a.cmd == "prompt" and a.kind == "scenes" and not a.id:
-        ap.error("для prompt scenes нужен id ролика")
+    if a.cmd == "prompt" and a.kind in ("story", "scenes") and not a.id:
+        ap.error("для prompt story и scenes нужен id ролика")
     try:
         sys.exit(a.f(a))
     except (FileNotFoundError, FileExistsError, KeyError, RuntimeError, ValueError) as e:

@@ -6,7 +6,8 @@ from pathlib import Path
 from vg import rules
 from vg.ills import canon, find
 from vg.timeline import words_of
-from stage import check_params as stage_check, geom_check
+# from stage import check_params as stage_check, geom_check
+from stage import check_params as stage_check, lint_scene, expand_ok  # изменено: импорт вынесен наверх
 
 REQ = ("key", "ill", "title", "tag", "text", "tts_text")
 TXT = ("text", "tts_text", "title", "tag")
@@ -97,25 +98,24 @@ def check_doc(doc, lim=None):
                 err.append(f"{w}: ill_params: {e}")
         if ill == "stage":
             sp = s.get("ill_params") or {}
-            ws, td = words_of(s["text"])
-            cont = bool(sp.get("continue"))
-            known = stage_ids if cont else {}
-            errs = stage_check(sp, ws, known)
+            ws, _ = words_of(s["text"])
+            known = stage_ids if sp.get("continue") else {}
+            errs = stage_check(sp, ws, known)  # ошибки схемы и ссылок
             for e in errs:
                 err.append(f"{w}: stage: {e}")
-            # геометрия: только если схема верна и для continue есть прошлая сцена stage
-            if not errs and (not cont or prev_stg is not None):
-                ge, prev_stg = geom_check(sp, ws, td + 0.5, prev_stg if cont else None)
-                for e in ge:
-                    err.append(f"{w}: stage: {e}")
-            else:
-                prev_stg = None
+            spx = expand_ok(sp)  # изменено: объекты композиции тоже попадают в известные id
             stage_ids = dict(known)
-            stage_ids.update({o["id"]: o["type"] for o in sp.get("objects", [])
+            stage_ids.update({o["id"]: o["type"] for o in spx.get("objects", [])
                               if isinstance(o, dict) and "id" in o and "type" in o})
+            if errs:
+                lint_state = {}
+            else:  # изменено: проверка связности только для корректных сцен
+                le, lw, lint_state = lint_scene(s, ws, lint_state if sp.get("continue") else None)
+                err += [f"{w}: stage: {e}" for e in le]
+                warn += [f"{w}: stage: {x}" for x in lw]
         else:
             stage_ids = {}
-            prev_stg = None
+            lint_state = {}
         c = s.get("color", [124, 92, 255])
         if not (isinstance(c, list) and len(c) == 3 and all(isinstance(v, int) and 0 <= v <= 255 for v in c)):
             err.append(f"{w}: color должен быть [r,g,b] 0-255")
@@ -145,3 +145,36 @@ def check_doc(doc, lim=None):
         if cols[i] and cols[i] == cols[i + 1]:
             warn.append(f"соседние сцены {i} и {i + 1} одного цвета")
     return err, warn
+
+
+def check_story(doc):
+    """Проверка раскадровки: ключи, intro и outro по краям, непустые idea и flow для сцен stage."""
+    sc = doc.get("scenes") if isinstance(doc, dict) else None
+    if not isinstance(sc, list) or not sc:
+        return ["scenes: нужен непустой список"]
+    err, seen, pi = [], set(), []
+    for i, s in enumerate(sc):
+        w = f"раскадровка {i}"
+        if not isinstance(s, dict):
+            err.append(f"{w}: должна быть объектом")
+            continue
+        k = s.get("key")
+        if not isinstance(k, str) or not KEY.match(k):
+            err.append(f"{w}: key латиницей в snake_case")
+        elif k in seen:
+            err.append(f"{w}: повтор key {k}")
+        seen.add(k)
+        for f in ("title", "text", "idea", "plan_ill"):
+            if not isinstance(s.get(f), str) or not s[f].strip():
+                err.append(f"{w}: нет или пусто {f}")
+            elif "\u0451" in s[f].lower():
+                err.append(f"{w}: буква е с двумя точками в поле {f}")
+        if s.get("plan_ill") == "stage":
+            if not isinstance(s.get("flow"), str) or len(s["flow"].strip()) < 15:
+                err.append(f"{w}: для stage нужен flow (цепочка потока)")
+            if not isinstance(s.get("objects"), list) or not s["objects"]:
+                err.append(f"{w}: для stage нужен непустой objects")
+        pi.append(s.get("plan_ill"))
+    if pi and (pi[0] != "intro" or pi[-1] != "outro"):
+        err.append("первая сцена должна быть intro, последняя outro")
+    return err

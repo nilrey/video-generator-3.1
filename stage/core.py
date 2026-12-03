@@ -1,4 +1,5 @@
 """Движок stage: реестр объектов, события по словам, состояние как функция времени, проверка, манифест."""
+import json
 import re
 from PIL import Image, ImageFilter
 
@@ -23,6 +24,7 @@ COMMON = {
 }
 
 REG = {}
+COMPS = {}  # изменено: реестр композиций
 
 
 def obj(name, desc, tags, size, params=None, anchors=None, full=False):
@@ -31,6 +33,15 @@ def obj(name, desc, tags, size, params=None, anchors=None, full=False):
     def deco(fn):
         REG[name] = dict(name=name, desc=desc, tags=list(tags), size=tuple(size), params=params or {},
                          anchors=anchors or {}, full=full, draw=fn)
+        return fn
+    return deco
+
+
+def comp(name, desc, params=None, words=None):
+    """Регистрация композиции (сюжетного блока). build(args, words) возвращает dict(objects=[...], events=[...]).
+    params: параметры блока (как у объектов), words: слоты слов {слот: описание}, их задает сцена из своего text."""
+    def deco(fn):
+        COMPS[name] = dict(name=name, desc=desc, params=params or {}, words=words or {}, build=fn)
         return fn
     return deco
 
@@ -127,8 +138,8 @@ class Stage:
     """Одна сцена stage. prev: Stage предыдущей сцены (если в ill_params continue=true)."""
 
     def __init__(s, spec, sc, prev=None, k=1.0):
-        """Собрать сцену: объекты (с наследованием при continue), события, время фаз и пол.
-        keep: список id прошлых предметов, которые остаются; остальные плавно скрываются в начале сцены."""
+        """Собрать сцену: объекты (с наследованием при continue), события, время фаз и пол."""
+        spec = expand(spec)  # изменено: композиция (comp/args) разворачивается в objects и events
         s.spec, s.sc, s.k = spec, sc, k
         s.dur = max(0.01, sc["end"] - sc["start"])
         inherit = prev is not None and bool(spec.get("continue"))
@@ -162,17 +173,6 @@ class Stage:
             ease = EASE[e.get("ease", "smooth")]
             for pn, v in e["set"].items():
                 s.ev.setdefault((e["obj"], pn), []).append((t0, dur, v, ease))
-        # keep: предметы прошлых сцен вне списка (и повторно не объявленные) скрываются автоматически
-        if inherit and spec.get("keep") is not None:
-            kp = set(spec["keep"]) | {o["id"] for o in spec.get("objects", [])}
-            gone = {i for i in prev.objs if i not in kp}
-            for i, o in s.objs.items():  # связь без одного из концов тоже скрывается
-                if REG[o["type"]]["full"] and (o["init"]["from"].partition(".")[0] in gone
-                                               or o["init"]["to"].partition(".")[0] in gone):
-                    gone.add(i)
-            for i in gone:
-                if s.objs[i]["init"]["alpha"] > 0.004:
-                    s.ev.setdefault((i, "alpha"), []).append((0.0, 0.5, 0.0, EASE["smooth"]))
         for lst in s.ev.values():
             lst.sort(key=lambda r: r[0])
         s._order = sorted(s.objs, key=lambda i: (s.objs[i]["z"], s.objs[i]["n"]))
@@ -209,6 +209,8 @@ class Stage:
             p = s.state(oid, t)
             if p["alpha"] <= 0.004:
                 continue
+            if spec["full"] and p.get("progress", 1.0) <= 0.001:
+                continue  # изменено: скрытая связь не рисуется, слой на весь кадр не создается
             if spec["full"]:
                 p["_a"], p["_b"] = s.anchor_pos(p["from"], t), s.anchor_pos(p["to"], t)
                 lay = C(W, H, k)
@@ -253,13 +255,54 @@ def _okval(pd, v):
     return True
 
 
+def expand(spec):
+    """Развернуть композицию: ill_params с comp и args превращаются в обычные objects и events
+    (собственные objects и events сцены дописываются после композиции). Без comp возвращает spec как есть.
+    ValueError при неизвестной композиции, лишних или неверных параметрах, нехватке слов слотов."""
+    if not isinstance(spec, dict) or "comp" not in spec:
+        return spec
+    name = spec["comp"]
+    if name not in COMPS:
+        raise ValueError("неизвестная композиция %r" % (name,))
+    c = COMPS[name]
+    args = dict(spec.get("args") or {})
+    ws = args.pop("words", None) or {}
+    miss = [sl for sl in c["words"] if not isinstance(ws.get(sl), str) or not ws.get(sl)]
+    if miss:
+        raise ValueError("композиция %s: нет слов для слотов %s (args.words)" % (name, miss))
+    vals = {}
+    for pn, pd in c["params"].items():
+        v = args.pop(pn, pd["default"])
+        if not _okval(pd, v):
+            raise ValueError("композиция %s: параметр %s=%r вне допустимого" % (name, pn, v))
+        vals[pn] = v
+    if args:
+        raise ValueError("композиция %s: нет параметров %s" % (name, sorted(args)))
+    res = c["build"](vals, ws)
+    out = {k: v for k, v in spec.items() if k not in ("comp", "args")}
+    out["objects"] = list(res["objects"]) + list(spec.get("objects") or [])
+    out["events"] = list(res["events"]) + list(spec.get("events") or [])
+    return out
+
+
+def expand_ok(spec):
+    """expand без исключений: при ошибке возвращает исходную спецификацию (ошибку покажет check_params)."""
+    try:
+        return expand(spec)
+    except ValueError:
+        return spec
+
+
 def check_params(p, words=None, prev_objs=None):
     """Проверка ill_params сцены stage. Возвращает список ошибок (пусто = все хорошо).
-    words: слова сцены (для проверки ключа word); prev_objs: {id: type} с прошлых сцен при continue.
-    Для continue обязателен keep; новые предметы continue-сцены объявляются с alpha 0."""
+    words: слова сцены (для проверки ключа word); prev_objs: {id: type} с прошлых сцен при continue."""
     err = []
     if not isinstance(p, dict):
         return ["ill_params: ожидался объект"]
+    try:  # изменено: композиция разворачивается до проверки, дальше проверяется обычная спецификация
+        p = expand(p)
+    except ValueError as ex:
+        return [str(ex)]
     cont = bool(p.get("continue"))
     prev = dict(prev_objs or {}) if cont else {}
     ids = {k: v for k, v in prev.items() if v in REG}
@@ -268,19 +311,6 @@ def check_params(p, words=None, prev_objs=None):
         err.append("floor: число 300..900")
     if p.get("theme") is not None and p["theme"] not in THEMES:
         err.append("theme: неизвестная тема %r" % p["theme"])
-    # keep: список id прошлых предметов, которые остаются в сцене
-    keep = p.get("keep")
-    if cont and keep is None:
-        err.append("keep: для continue нужен список id предметов прошлых сцен, которые остаются (пустой список, если убираются все)")
-    elif not cont and keep is not None:
-        err.append("keep: допустим только вместе с continue")
-    elif keep is not None:
-        if not isinstance(keep, list) or not all(isinstance(i, str) for i in keep):
-            err.append("keep: ожидался список строк id")
-        else:
-            for i in keep:
-                if i not in prev:
-                    err.append("keep: нет предмета %r в прошлых сценах группы" % i)
     objs = p.get("objects", [])
     if not isinstance(objs, list) or (not objs and not cont):
         err.append("objects: нужен непустой список")
@@ -305,9 +335,6 @@ def check_params(p, words=None, prev_objs=None):
             err.append("%s: нужен at [x, y]" % tag)
         if "at" in o and not (isinstance(o["at"], list) and len(o["at"]) == 2 and all(_isnum(v) for v in o["at"])):
             err.append("%s: at должен быть [x, y]" % tag)
-        # новый предмет continue-сцены не должен быть виден с первого кадра
-        if cont and not spec["full"] and oid not in prev and (o.get("params") or {}).get("alpha") != 0:
-            err.append("%s: новый предмет %s в continue-сцене объявляйте с alpha 0, а показывайте событием" % (tag, oid))
         allp = dict(COMMON)
         allp.update(spec["params"])
         for pn, v in (o.get("params") or {}).items():
@@ -369,7 +396,7 @@ def manifest():
 
 
 def manifest_text():
-    """Манифест для промпта LLM."""
+    """Манифест для промпта LLM: объекты и (изменено) композиции."""
     lines = ["Общие параметры любого объекта: " + "; ".join(
         "%s (%s%s)" % (n, p["kind"], ", меняется событием" if p["anim"] else "") for n, p in COMMON.items())]
     for n, s in REG.items():
@@ -385,4 +412,18 @@ def manifest_text():
                 pn, pd["kind"], rng, pd["default"], "меняется событием" if pd["anim"] else "фиксированный", pd["desc"]))
         if s["anchors"]:
             lines.append("  точки привязки: " + ", ".join(sorted(s["anchors"])))
+    if COMPS:  # изменено: раздел композиций
+        lines.append("")
+        lines.append("Композиции (comp): готовые сюжетные блоки. В ill_params укажи \"comp\" и \"args\"; "
+                     "в args.words задай для каждого слота слово из text этой сцены. К композиции можно добавлять свои objects и events.")
+        for n, c in COMPS.items():
+            lines.append("")
+            lines.append("%s: %s" % (n, c["desc"]))
+            for pn, pd in c["params"].items():
+                rng = " %s..%s" % (pd["lo"], pd["hi"]) if pd["kind"] == "num" else (" " + "|".join(pd["choices"]) if pd["kind"] == "choice" else "")
+                lines.append("  - args.%s: %s%s, по умолчанию %r. %s" % (pn, pd["kind"], rng, pd["default"], pd["desc"]))
+            for sl, d in c["words"].items():
+                lines.append("  - args.words.%s: %s" % (sl, d))
+            ex = {"comp": n, "args": {"words": {sl: "<слово из text>" for sl in c["words"]}}}
+            lines.append("  пример: " + json.dumps(ex, ensure_ascii=False))
     return "\n".join(lines)

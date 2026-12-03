@@ -1,0 +1,92 @@
+{
+  "scenes": [
+    {
+      "key": "intro_hook",
+      "title": "YOUR VIDEO'S OCEAN JOURNEY",
+      "text": "Your favorite video travels through the ocean before it reaches your screen. Here is how.",
+      "idea": "A video file leaves a laptop and dives into an underwater cable toward a distant server.",
+      "flow": "",
+      "plan_ill": "intro",
+      "objects": []
+    },
+    {
+      "key": "ocean_cable_flow",
+      "title": "CABLES UNDER THE SEA",
+      "text": "The internet is not magic or a cloud. Data travels as light through physical cables lying on the ocean floor, connecting continents.",
+      "idea": "Packets of light run along a cable on the seabed from one coast to another.",
+      "flow": "laptop -> data packets -> undersea cable -> server rack across the ocean",
+      "plan_ill": "stage",
+      "objects": [
+        "sender: device laptop with file on screen (device)",
+        "cable: glowing link from laptop bottom to rack left (link)",
+        "receiver: server rack with lights blinking (rack)"
+      ]
+    },
+    {
+      "key": "global_network_stage",
+      "title": "A NETWORK OF NETWORKS",
+      "text": "Once on land, the data hops between many computers. Each device is a node, and together they form one giant global network.",
+      "idea": "A server rack connects to more racks, spreading outward into a web of machines.",
+      "flow": "rack -> link to many racks -> whole network -> all devices connected",
+      "plan_ill": "stage",
+      "objects": [
+        "origin: server rack on the coast (rack)",
+        "cloud_hub: cloud labeled 'network' pulsing (cloud)",
+        "second_rack: another server rack receiving data (rack)",
+        "link1: link from first rack to cloud (link)",
+        "link2: link from cloud to second rack (link)"
+      ]
+    },
+    {
+      "key": "not_a_cloud",
+      "title": "THE CLOUD IS REAL METAL",
+      "text": "The cloud is not floating in the sky. It is rows of physical servers in buildings, humming with power and heat.",
+      "idea": "A cloud icon opens up to reveal a server rack inside, proving it is physical hardware.",
+      "flow": "cloud label -> hidden racks -> real building -> physical servers inside",
+      "plan_ill": "stage",
+      "objects": [
+        "cloud_facade: cloud labeled 'cloud' (cloud)",
+        "real_rack: server rack behind the cloud (rack)",
+        "power: plug connected to the rack (plug)",
+        "label: badge reading 'data center' (badge)"
+      ]
+    },
+    {
+      "key": "devices_talk_stage",
+      "title": "COMPUTERS TALK TO EACH OTHER",
+      "text": "Your phone and a server exchange messages back and forth. They follow shared rules so both sides understand what is sent.",
+      "idea": "Messages bounce between a phone and a server rack, each side lighting up in turn.",
+      "flow": "phone -> request link -> server rack -> reply link -> phone screen shows ok",
+      "plan_ill": "stage",
+      "objects": [
+        "user: device phone with blank screen (device)",
+        "server: server rack with lights on (rack)",
+        "request: link from phone to server with flowing packets (link)",
+        "reply: link from server to phone with reverse packets (link)"
+      ]
+    },
+    {
+      "key": "physical_summary",
+      "title": "CABLES, METAL, AND RULES",
+      "text": "So the internet is cables, servers, and shared rules working together. Nothing magic, just a huge physical system.",
+      "idea": "Three pillars stand side by side: a cable, a server rack, and a badge of rules.",
+      "flow": "cables -> servers -> shared rules -> working internet",
+      "plan_ill": "flow",
+      "objects": [
+        "cable_icon: link segment glowing (link)",
+        "server_icon: server rack (rack)",
+        "rules_badge: badge labeled 'rules' (badge)"
+      ]
+    },
+    {
+      "key": "outro_next",
+      "title": "NEXT: FINDING EACH OTHER",
+      "text": "But how do all those computers actually find each other? That is the next step.",
+      "idea": "A phone looks toward a server, and a question mark floats over the connection.",
+      "flow": "",
+      "plan_ill": "outro",
+      "objects": []
+    }
+  ],
+  "missing": []
+}

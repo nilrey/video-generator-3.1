@@ -1,0 +1,74 @@
+{
+  "videos": [
+    {
+      "id": "01",
+      "title": "What Even Is the Internet?",
+      "idea": "The internet is a global network of connected computers that talk to each other. The viewer learns that it is not magic or a cloud, but a physical system of cables and devices.",
+      "hook": "Your favorite video travels through the ocean before it reaches your screen. Here is how.",
+      "next": "But how do all those computers actually find each other? That is the next step."
+    },
+    {
+      "id": "02",
+      "title": "IP Addresses Explained",
+      "idea": "Every device on the internet has a unique number called an IP address, like a postal address for data. The viewer learns why addresses are needed and what they look like.",
+      "hook": "Every phone and laptop has a number that works like a home address. Can you guess what it is?",
+      "next": "Numbers are hard to remember, so next we look at how names solve that problem."
+    },
+    {
+      "id": "03",
+      "title": "DNS: The Internet's Phone Book",
+      "idea": "DNS translates human-friendly names like youtube.com into IP addresses computers understand. The viewer learns the basic role of the domain name system.",
+      "hook": "You type a name, not a number, and it still works. Something invisible is doing the translation.",
+      "next": "Now that you can find a website, how does your request actually get there? Packets are next."
+    },
+    {
+      "id": "04",
+      "title": "Packets: How Data Travels",
+      "idea": "Data is split into small packets that travel independently and get reassembled at the destination. The viewer learns why the internet breaks information into pieces.",
+      "hook": "A single photo is not sent as one big block. It is chopped into pieces first. Why?",
+      "next": "Packets need rules to arrive correctly. That is where protocols come in."
+    },
+    {
+      "id": "05",
+      "title": "What Is a Protocol?",
+      "idea": "Protocols are agreed rules that let devices communicate, like a shared language. The viewer learns why without protocols the internet would be chaos.",
+      "hook": "Two computers can talk only if they agree on the rules first. What happens when they do not?",
+      "next": "The most important protocol for browsing is HTTP. We break it down next."
+    },
+    {
+      "id": "06",
+      "title": "HTTP and HTTPS in Plain English",
+      "idea": "HTTP is the protocol for requesting and delivering web pages, and HTTPS adds encryption. The viewer learns the difference and why the padlock matters.",
+      "hook": "That little padlock in your browser is not decoration. It changes everything about safety.",
+      "next": "But who actually stores and serves all those web pages? Servers are next."
+    },
+    {
+      "id": "07",
+      "title": "What Is a Server?",
+      "idea": "A server is a computer that stores and delivers data to other devices on request. The viewer learns the client-server model in simple terms.",
+      "hook": "The website you visit lives on a computer that never sleeps. Meet the server.",
+      "next": "Servers and clients talk across a network. But what holds that network together? Routers are next."
+    },
+    {
+      "id": "08",
+      "title": "Routers: The Traffic Directors",
+      "idea": "Routers direct packets between networks and choose the best path. The viewer learns how data finds its way across many networks.",
+      "hook": "Your data does not take a straight line. It hops through traffic directors that pick the fastest route.",
+      "next": "All these routes form one giant web of networks. That is literally what the internet is."
+    },
+    {
+      "id": "09",
+      "title": "Wi-Fi, Mobile Data, and the Last Mile",
+      "idea": "The last mile connects your device to the internet through Wi-Fi, cables, or mobile networks. The viewer learns how their device joins the global network.",
+      "hook": "The internet reaches your phone through the air, but also through wires. Both paths matter.",
+      "next": "We have covered the whole journey. The final video puts it all together."
+    },
+    {
+      "id": "10",
+      "title": "The Whole Journey of a Click",
+      "idea": "A single click travels through DNS, packets, protocols, routers, and servers in milliseconds. The viewer sees the full picture of how the internet works end to end.",
+      "hook": "One tap on a link sets off a chain of events across the planet in under a second.",
+      "next": ""
+    }
+  ]
+}

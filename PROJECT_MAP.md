@@ -1,11 +1,12 @@
 ## make_map.py — 
 - def is_excluded(name, patterns) 
 
-## stage\__init__.py — Пакет stage: постановка сцен из объектов (движок, материалы, библиотека объектов).
+## stage\__init__.py — Пакет stage: постановка сцен из объектов (движок, материалы, библиотека объектов, композиции).
 
 ## stage\core.py — Движок stage: реестр объектов, события по словам, состояние как функция времени, проверка, манифест.
 - def P(kind, default=None, lo=None, hi=None, choices=None, anim=False, desc='') Описание параметра объекта: тип kind (num, str, choice, bool), границы, значение по умолчанию, можно ли менять событием.
 - def obj(name, desc, tags, size, params=None, anchors=None, full=False) Регистрация объекта. draw(c, p, t): c - холст слоя, p - значения параметров, t - время в секундах.
+- def comp(name, desc, params=None, words=None) Регистрация композиции (сюжетного блока). build(args, words) возвращает dict(objects=[...], events=[...]).
 - def _clamp(x) Ограничить x диапазоном 0..1.
 - def _isnum(v) Число, но не bool.
 - def _numlike(v) Число или непустой список чисел (такие значения меняются плавно).
@@ -17,9 +18,11 @@
 - def _defaults(typ) Значения по умолчанию общих и собственных параметров типа typ.
 - class Stage: __init__, value_of, state, anchor_pos, render
 - def _okval(pd, v) Допустимо ли значение v для описания параметра pd.
+- def expand(spec) Развернуть композицию: ill_params с comp и args превращаются в обычные objects и events
+- def expand_ok(spec) expand без исключений: при ошибке возвращает исходную спецификацию (ошибку покажет check_params).
 - def check_params(p, words=None, prev_objs=None) Проверка ill_params сцены stage. Возвращает список ошибок (пусто = все хорошо).
 - def manifest() Список описаний зарегистрированных объектов в виде словарей.
-- def manifest_text() Манифест для промпта LLM.
+- def manifest_text() Манифест для промпта LLM: объекты и (изменено) композиции.
 
 ## stage\demo_cloud.py — Пилот: ролик "Что такое облако". Запуск из папки выше пакета: python3 -m stage.demo_cloud
 - def load_timeline() Загрузить vg.timeline проекта или копию timeline.py рядом.
@@ -37,6 +40,24 @@
 - def run(path, preview=None, legacy=False) Полная проверка файла объекта (обертка: после проверки реестр возвращается в исходное состояние).
 - def _run(path, preview=None, legacy=False) Полная проверка файла объекта: код, стиль, контракт, тест-рендер, превью; возвращает отчет-словарь.
 - def register(path) Дописать строку импорта модуля объекта в __init__.py рядом с ним; True если добавлено, False если уже есть.
+
+## stage\gate_comp.py — Ворота для композиций: развертывание с крайними аргументами, проверка схемы, связности и тест-рендер.
+- def _sets(c) Наборы аргументов: по умолчанию, все минимумы, все максимумы, варианты choice (dy не трогаем).
+- def run(name, preview=None) Проверить композицию name; возвращает отчет-словарь.
+
+## stage\geom.py — Проверка геометрии сцены stage: выход за рабочую зону и пересечения рамок видимых предметов в покое.
+- def _box(st, oid, t) Рамка предмета oid в момент t с учетом scale и его прозрачность: (x0, y0, x1, y1, alpha).
+- def _moving(st, oid, t) Идет ли в момент t событие x, y или scale у предмета oid.
+- def geom_check(spec, words, dur, prev=None) Проверить сцену stage; возвращает (список ошибок, Stage сцены для следующей continue-сцены).
+
+## stage\lint.py — Проверка связности сцены stage: связи, подписи, события, пересечения рамок (до озвучки и рендера).
+- def _build(spec, prev) Предметы сцены {id: dict(type, init, own)}; own=True у объявленных в этой сцене; None если тип неизвестен.
+- def _events(spec, sc) События: (кривые по (obj, param), моменты времени, моменты стартов, число событий, id с событиями не alpha).
+- def _at(o, oid, evs, t) Значения всех параметров предмета в момент t.
+- def _box(o, p) Рамка предмета (x0, y0, x1, y1) с учетом масштаба.
+- def _inside(a, b) Рамка a целиком лежит внутри рамки b (допуск 2 единицы).
+- def _hit(a, b) Рамки пересекаются заметно (больше 6 единиц по обеим осям).
+- def lint_scene(sc, words, prev=None) Проверка связности сцены stage. sc: сцена (ill_params, idea), words: слова text,
 
 ## stage\mat.py — Материалы и холст для stage. Все координаты логические: 540x960, k = пикселей на единицу.
 - def tc(name) 
@@ -70,13 +91,45 @@
 - def build(entry) Готовый промпт для одной записи missing; возвращает (текст, убранные параметры).
 - def main(argv) 
 
+## stage\comps\__init__.py — Композиции stage: готовые сюжетные блоки; импорт модулей регистрирует их.
+
+## stage\comps\base.py — Помощники композиций: короткие конструкторы предметов, связей и событий.
+- def base_args(pfx) Общие параметры композиции: префикс id предметов и сдвиг по вертикали.
+- def mk(oid, typ, x, y, params=None) Предмет с центром (x, y); по умолчанию скрыт (alpha 0).
+- def lk(oid, a, b, bend=0) Связь a -> b (формат id.точка); линия скрыта, пока событие не поднимет progress.
+- def ev(word, oid, st, dur=0.5, after=0.0) Событие: на слове word предмет oid меняет параметры из st.
+
+## stage\comps\before_after.py — Композиция before_after: два состояния одного индикатора рядом с подписями до и после.
+- def build(a, w) Левый и правый индикаторы с бейджами, между ними дуговая связь.
+
+## stage\comps\error_flow.py — Композиция error_flow: ошибка на выходе течет вниз по связям и делится между нейронами по долям.
+- def build(a, w) loss_meter сверху, два нейрона, ниже width нейронов; связи несут поток ошибки вниз.
+
+## stage\comps\forward_flow.py — Композиция forward_flow: сигнал идет слева направо через слои нейронов.
+- def build(a, w) Слои из узлов, связи между соседними слоями, подписи вход и выход.
+
+## stage\comps\grad_step.py — Композиция grad_step: вес делает шаг в сторону уменьшения ошибки, индикатор ошибки падает.
+- def build(a, w) Индикатор веса слева, индикатор ошибки справа, дуговая связь снизу и подпись шага.
+
+## stage\comps\weighted_sum.py — Композиция weighted_sum: входы умножаются на веса и складываются в узле суммы.
+- def build(a, w) Файлы-входы слева, бейджи весов на связях, узел суммы справа, результат под ним.
+
 ## stage\objects\__init__.py — Библиотека объектов stage: импорт модулей регистрирует объекты.
+
+## stage\objects\_gradient_arrow.py — 
+- def draw(c, p, t) 
+
+## stage\objects\_loss_meter.py — 
+- def draw(c, p, t) 
 
 ## stage\objects\activation_curve.py — 
 - def draw(c, p, t) 
 
 ## stage\objects\badge.py — Объект badge: темная плашка-подпись с цветной точкой.
 - def draw(c, p, t) Нарисовать плашку с текстом label.
+
+## stage\objects\chain_rule.py — 
+- def draw(c, p, t) 
 
 ## stage\objects\cloud.py — Объект cloud: объемное облако с подписью.
 - def _shape(s) Силуэт облака (белые круги и основание) для заливки градиентом.
@@ -85,6 +138,9 @@
 ## stage\objects\device.py — Объект device: ноутбук или телефон с экраном (пусто, файл, галочка, крест).
 - def _screen(c, box, mode, col, t) Экран устройства в режиме mode (blank, file, ok, cross).
 - def draw(c, p, t) Нарисовать устройство kind (laptop или phone) по параметрам p.
+
+## stage\objects\error_signal.py — 
+- def draw(c, p, t) 
 
 ## stage\objects\filecard.py — Объект file: карточка файла (документ, фото, данные) с подписью.
 - def draw(c, p, t) Нарисовать карточку файла и подпись label.
@@ -131,6 +187,13 @@
 ## stage\objects\weight_box.py — 
 - def draw(c, p, t) 
 
+## stage\objects\weight_dial.py — 
+- def draw(c, p, t) 
+
+## stage\objects\weight_knob.py — 
+- def _mix(a, b, f) 
+- def draw(c, p, t) 
+
 ## stage\objects\wifi_signal.py — Доступ к облаку через интернет и качество связи
 - def draw(c, p, t) 
 
@@ -156,7 +219,8 @@
 - def scenes_of(doc) Сцены документа с нормализованным цветом (кортеж) и ill_params по умолчанию.
 - def limits_of(cfg) Лимиты (сцены, title, tag, слова) из конфига серии с запасными значениями из rules.py.
 - def prompt_vars(lim) Лимиты в виде переменных для шаблонов промптов.
-- def check_doc(doc, lim=None) Главная проверка документа: (ошибки, предупреждения); для stage вызывает stage.check_params с учетом continue и слов текста.
+- def check_doc(doc, lim=None) Главная проверка документа: (ошибки, предупреждения); для stage вызывает check_params и geom_check.
+- def check_story(doc) Проверка раскадровки: ключи, intro и outro по краям, непустые idea и flow для сцен stage.
 
 ## vg\cli.py — 
 - def pick(a) 
@@ -209,12 +273,16 @@
 - def qa_all(s, ids) 
 - def status(s) 
 
-## vg\prompt.py — Сборка промптов для внешней LLM: план серии и сцены (обычный режим и mode=stage).
+## vg\prompt.py — Сборка промптов для внешней LLM: план серии, раскадровка и сцены (обычный режим и mode=stage).
 - def visible() Имена иллюстраций, видимых LLM (без служебных, например stage).
 - def table() Markdown-таблица иллюстраций для вставки в промпт.
 - def fill(text, extra=None) Подставить переменные {{NAME}} в шаблон промпта.
+- def example() Эталонная сцена stage для образца в промпте (пустая строка, если файла нет).
+- def story_of(s, vid) Раскадровка ролика из series/<имя>/story/<id>.json или None; при ошибках в ней ValueError.
 - def plan_prompt(s) Промпт плана серии.
-- def scenes_prompt(s, vid) Промпт сцен одного ролика; при series.json mode=stage берется stage_scenes.md с манифестом объектов.
+- def _task(s, vid, block='') Блок 'Задача': серия, ролик, его описание и список всех роликов; block вставляется перед финальной фразой.
+- def story_prompt(s, vid) Промпт раскадровки ролика (сюжет без координат); ответ сохраняется в series/<имя>/story/<id>.json.
+- def scenes_prompt(s, vid) Промпт сцен одного ролика; при mode=stage берется stage_scenes.md с манифестом, образцом и раскадровкой.
 
 ## vg\publish.py — 
 - def pack(s) 
