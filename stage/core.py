@@ -5,6 +5,7 @@ from PIL import Image, ImageFilter
 
 from . import mat
 from .mat import C, W, H, THEMES
+from .anch import SIDES, side_pts 
 
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
 
@@ -31,8 +32,13 @@ def obj(name, desc, tags, size, params=None, anchors=None, full=False):
     """Регистрация объекта. draw(c, p, t): c - холст слоя, p - значения параметров, t - время в секундах.
     Для обычного объекта рисуем в рамке (0,0)-(size); full=True: объект рисует на весь кадр (связи)."""
     def deco(fn):
+        anc = dict(anchors or {})
+        # изменено: у всех обычных предметов есть четыре стороны, поэтому check и манифест их видят
+        if not full:
+            for an, (fx, fy) in SIDES.items():
+                anc.setdefault(an, (fx * size[0], fy * size[1]))
         REG[name] = dict(name=name, desc=desc, tags=list(tags), size=tuple(size), params=params or {},
-                         anchors=anchors or {}, full=full, draw=fn)
+                         anchors=anc, full=full, draw=fn)
         return fn
     return deco
 
@@ -194,11 +200,16 @@ class Stage:
         if oid not in s.objs:
             raise ValueError("нет объекта %r для связи" % oid)
         o = s.objs[oid]
-        offs = REG[o["type"]]["anchors"]
-        if an not in offs:
+        spec = REG[o["type"]]
+        if an not in spec["anchors"]:
             raise ValueError("у объекта %s нет точки %r" % (oid, an))
         p = s.state(oid, t)
-        return (p["x"] + p["scale"] * offs[an][0], p["y"] + p["scale"] * offs[an][1])
+        # изменено: стороны считаются по рисунку, точки с другими именами берутся из anchors
+        if an in SIDES and not spec["full"]:
+            dx, dy = side_pts(spec, p)[an]
+        else:
+            dx, dy = spec["anchors"][an]
+        return (p["x"] + p["scale"] * dx, p["y"] + p["scale"] * dy)
 
     def render(s, t):
         """Кадр на момент t (секунды от начала сцены). Чистая функция времени."""

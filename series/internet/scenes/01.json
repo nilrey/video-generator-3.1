@@ -3,21 +3,21 @@
     {
       "key": "intro_hook",
       "ill": "intro",
-      "title": "YOUR VIDEO'S OCEAN JOURNEY",
+      "title": "КАК ОТПРАВИТЬ ВИДЕО",
       "tag": "data crosses the sea",
       "color": [34, 211, 238],
-      "text": "Your favorite video travels through the ocean before it reaches your screen. Here is how.",
-      "tts_text": "Your favorite video travels through the ocean before it reaches your screen. Here is how."
+      "text": "Ваше любимое видео путешествует по океану, прежде чем попасть на ваш экран. Вот как это делается.",
+      "tts_text": "Ваше любимое видео путешествует по океану, прежде чем попасть на ваш экран. Вот как это делается."
     },
     {
       "key": "ocean_cable_flow",
       "ill": "stage",
-      "title": "CABLES UNDER THE SEA",
+      "title": "КАБЕЛИ ПОД ВОДОЙ",
       "tag": "light through ocean cables",
       "color": [77, 163, 255],
-      "idea": "Data packets leave a laptop on one coast, run as light along a seabed cable, and arrive at a server rack on the far coast.",
-      "text": "The internet is not magic or a cloud. Data travels as light through physical cables lying on the ocean floor, connecting continents.",
-      "tts_text": "The internet is not magic or a cloud. Data travels as light through physical cables lying on the ocean floor, connecting continents.",
+      "idea": "Пакеты данных покидают ноутбук на одном побережье, бегут светом по кабелю на дне океана и прибывают в серверную стойку на другом побережье.",
+      "text": "Интернет - это не волшебство и не облако. Данные передаются в виде света по физическим кабелям, проложенным по дну океана и соединяющим континенты.",
+      "tts_text": "Интернет - это не волшебство и не облако. Данные передаются в виде света по физическим кабелям, проложенным по дну океана и соединяющим континенты.",
       "ill_params": {
         "theme": "blue",
         "floor": 780,
@@ -28,23 +28,23 @@
           {"id": "k_light", "type": "badge", "at": [270, 300], "params": {"alpha": 0, "scale": 0.8, "label": "light in cable"}}
         ],
         "events": [
-          {"word": "internet", "obj": "sender", "set": {"alpha": 1}, "dur": 0.5, "ease": "ease_out"},
-          {"word": "magic", "obj": "receiver", "set": {"alpha": 1}, "dur": 0.5},
-          {"word": "Data", "obj": "cable", "set": {"alpha": 1, "progress": 1, "flow": 0.9}, "dur": 0.9},
-          {"word": "light", "obj": "k_light", "set": {"alpha": 1}, "dur": 0.5},
-          {"word": "continents", "obj": "receiver", "set": {"lights": 1}, "dur": 0.6}
+          {"word": "Интернет", "obj": "sender", "set": {"alpha": 1}, "dur": 0.5, "ease": "ease_out"},
+          {"word": "волшебство", "obj": "receiver", "set": {"alpha": 1}, "dur": 0.5},
+          {"word": "Данные", "obj": "cable", "set": {"alpha": 1, "progress": 1, "flow": 0.9}, "dur": 0.9},
+          {"word": "света", "obj": "k_light", "set": {"alpha": 1}, "dur": 0.5},
+          {"word": "континенты", "obj": "receiver", "set": {"lights": 1}, "dur": 0.6}
         ]
       }
     },
     {
       "key": "global_network_stage",
       "ill": "stage",
-      "title": "A NETWORK OF NETWORKS",
+      "title": "СЕТЬ СЕТЕЙ",
       "tag": "one node among millions",
       "color": [46, 216, 163],
-      "idea": "The coastal rack links into a pulsing network cloud, which fans out to many racks, forming one giant connected web.",
-      "text": "Once on land, the data hops between many computers. Each device is a node, and together they form one giant global network.",
-      "tts_text": "Once on land, the data hops between many computers. Each device is a node, and together they form one giant global network.",
+      "idea": "Прибрежная стойка подключается к пульсирующему сетевому облаку, которое расходится ко многим стойкам, образуя одну гигантскую связанную паутину.",
+      "text": "Оказавшись на суше, данные передаются между множеством компьютеров. Каждое устройство является узлом, и вместе они образуют одну гигантскую глобальную сеть.",
+      "tts_text": "Оказавшись на суше, данные передаются между множеством компьютеров. Каждое устройство является узлом, и вместе они образуют одну гигантскую глобальную сеть.",
       "ill_params": {
         "theme": "green",
         "floor": 780,
@@ -62,28 +62,28 @@
           {"id": "k_node", "type": "badge", "at": [270, 160], "params": {"alpha": 0, "scale": 0.8, "label": "every device = node"}}
         ],
         "events": [
-          {"word": "land", "obj": "receiver", "set": {"lights": 0.8}, "dur": 0.5},
-          {"word": "computers", "obj": "cloud_hub", "set": {"alpha": 1, "pulse": 0.8}, "dur": 0.6, "ease": "ease_out"},
-          {"word": "computers", "obj": "link1", "set": {"progress": 1, "flow": 0.8}, "dur": 0.7},
-          {"word": "node", "obj": "second_rack", "set": {"alpha": 1}, "dur": 0.5},
-          {"word": "node", "obj": "third_rack", "set": {"alpha": 1}, "dur": 0.5},
-          {"word": "node", "obj": "fourth_rack", "set": {"alpha": 1}, "dur": 0.5},
-          {"word": "node", "obj": "link2", "set": {"progress": 1, "flow": 0.7}, "dur": 0.6},
-          {"word": "node", "obj": "link3", "set": {"progress": 1, "flow": 0.7}, "dur": 0.6},
-          {"word": "node", "obj": "link4", "set": {"progress": 1, "flow": 0.7}, "dur": 0.6},
-          {"word": "global", "obj": "k_node", "set": {"alpha": 1}, "dur": 0.5}
+          {"word": "суше", "obj": "receiver", "set": {"lights": 0.8}, "dur": 0.5},
+          {"word": "компьютеров", "obj": "cloud_hub", "set": {"alpha": 1, "pulse": 0.8}, "dur": 0.6, "ease": "ease_out"},
+          {"word": "компьютеров", "obj": "link1", "set": {"progress": 1, "flow": 0.8}, "dur": 0.7},
+          {"word": "узлом", "obj": "second_rack", "set": {"alpha": 1}, "dur": 0.5},
+          {"word": "узлом", "obj": "third_rack", "set": {"alpha": 1}, "dur": 0.5},
+          {"word": "узлом", "obj": "fourth_rack", "set": {"alpha": 1}, "dur": 0.5},
+          {"word": "узлом", "obj": "link2", "set": {"progress": 1, "flow": 0.7}, "dur": 0.6},
+          {"word": "узлом", "obj": "link3", "set": {"progress": 1, "flow": 0.7}, "dur": 0.6},
+          {"word": "узлом", "obj": "link4", "set": {"progress": 1, "flow": 0.7}, "dur": 0.6},
+          {"word": "глобальную", "obj": "k_node", "set": {"alpha": 1}, "dur": 0.5}
         ]
       }
     },
     {
       "key": "not_a_cloud",
       "ill": "stage",
-      "title": "THE CLOUD IS REAL METAL",
+      "title": "ОБЛАКО — ЭТО НАСТОЯЩИЙ МЕТАЛЛ",
       "tag": "cloud means hardware",
       "color": [168, 85, 247],
-      "idea": "The cloud label fades to reveal a server rack inside a data center, powered by a plug, proving the cloud is physical metal.",
-      "text": "The cloud is not floating in the sky. It is rows of physical servers in buildings, humming with power and heat.",
-      "tts_text": "The cloud is not floating in the sky. It is rows of physical servers in buildings, humming with power and heat.",
+      "idea": "Ярлык облака исчезает, открывая серверную стойку внутри дата-центра, питающуюся от вилки, доказывая, что облако — это физический металл.",
+      "text": "Облака не плывут по небу. Это ряды физических серверов в зданиях, гудящих от энергии и тепла.",
+      "tts_text": "Облака не плывут по небу. Это ряды физических серверов в зданиях, гудящих от энергии и тепла.",
       "ill_params": {
         "theme": "violet",
         "floor": 780,
@@ -94,25 +94,25 @@
           {"id": "k_dc", "type": "badge", "at": [110, 220], "params": {"alpha": 0, "scale": 0.8, "label": "data center"}}
         ],
         "events": [
-          {"word": "cloud", "obj": "cloud_facade", "set": {"alpha": 1}, "dur": 0.5, "ease": "ease_out"},
-          {"word": "floating", "obj": "cloud_facade", "set": {"pulse": 0.9}, "dur": 0.5},
-          {"word": "physical", "obj": "cloud_facade", "set": {"alpha": 0}, "dur": 0.6},
-          {"word": "physical", "obj": "real_rack", "set": {"alpha": 1}, "dur": 0.6},
-          {"word": "buildings", "obj": "k_dc", "set": {"alpha": 1}, "dur": 0.5},
-          {"word": "power", "obj": "power", "set": {"alpha": 1, "plugged": 1.0}, "dur": 0.5},
-          {"word": "heat", "obj": "real_rack", "set": {"lights": 1.0}, "dur": 0.6}
+          {"word": "Облака", "obj": "cloud_facade", "set": {"alpha": 1}, "dur": 0.5, "ease": "ease_out"},
+          {"word": "плывут", "obj": "cloud_facade", "set": {"pulse": 0.9}, "dur": 0.5},
+          {"word": "физических", "obj": "cloud_facade", "set": {"alpha": 0}, "dur": 0.6},
+          {"word": "физических", "obj": "real_rack", "set": {"alpha": 1}, "dur": 0.6},
+          {"word": "зданиях", "obj": "k_dc", "set": {"alpha": 1}, "dur": 0.5},
+          {"word": "энергии", "obj": "power", "set": {"alpha": 1, "plugged": 1.0}, "dur": 0.5},
+          {"word": "тепла", "obj": "real_rack", "set": {"lights": 1.0}, "dur": 0.6}
         ]
       }
     },
     {
       "key": "devices_talk_stage",
       "ill": "stage",
-      "title": "COMPUTERS TALK TO EACH OTHER",
+      "title": "КОМПЬЮТЕРЫ ОБЩАЮТСЯ",
       "tag": "request and reply",
       "color": [255, 181, 71],
-      "idea": "A phone sends a request to a server rack, the rack replies, and the phone screen confirms the answer.",
-      "text": "Your phone and a server exchange messages back and forth. They follow shared rules so both sides understand what is sent.",
-      "tts_text": "Your phone and a server exchange messages back and forth. They follow shared rules so both sides understand what is sent.",
+      "idea": "Телефон отправляет запрос на серверную стойку, стойка отвечает, и экран телефона подтверждает ответ.",
+      "text": "Ваш телефон и сервер обмениваются сообщениями друг с другом. Они следуют общим правилам, поэтому обе стороны понимают, что отправляется.",
+      "tts_text": "Ваш телефон и сервер обмениваются сообщениями друг с другом. Они следуют общим правилам, поэтому обе стороны понимают, что отправляется.",
       "ill_params": {
         "theme": "amber",
         "floor": 780,
@@ -124,25 +124,25 @@
           {"id": "k_rules", "type": "badge", "at": [270, 160], "params": {"alpha": 0, "scale": 0.8, "label": "shared rules"}}
         ],
         "events": [
-          {"word": "phone", "obj": "phone", "set": {"alpha": 1}, "dur": 0.5, "ease": "ease_out"},
-          {"word": "server", "obj": "srv", "set": {"alpha": 1}, "dur": 0.5},
-          {"word": "exchange", "obj": "request", "set": {"alpha": 1, "progress": 1, "flow": 0.9}, "dur": 0.7},
-          {"word": "back", "obj": "reply", "set": {"alpha": 1, "progress": 1, "flow": 0.8}, "dur": 0.7},
-          {"word": "back", "obj": "phone", "set": {"screen": "ok"}, "dur": 0.4},
-          {"word": "rules", "obj": "k_rules", "set": {"alpha": 1}, "dur": 0.5}
+          {"word": "телефон", "obj": "phone", "set": {"alpha": 1}, "dur": 0.5, "ease": "ease_out"},
+          {"word": "сервер", "obj": "srv", "set": {"alpha": 1}, "dur": 0.5},
+          {"word": "обмениваются", "obj": "request", "set": {"alpha": 1, "progress": 1, "flow": 0.9}, "dur": 0.7},
+          {"word": "другом", "obj": "reply", "set": {"alpha": 1, "progress": 1, "flow": 0.8}, "dur": 0.7},
+          {"word": "другом", "obj": "phone", "set": {"screen": "ok"}, "dur": 0.4},
+          {"word": "правилам", "obj": "k_rules", "set": {"alpha": 1}, "dur": 0.5}
         ]
       }
     },
     {
       "key": "physical_summary",
       "ill": "flow",
-      "title": "CABLES, METAL, AND RULES",
+      "title": "КАБЕЛИ, МЕТАЛЛ И ПРАВИЛА",
       "tag": "the physical system",
       "color": [255, 92, 138],
-      "text": "So the internet is cables, servers, and shared rules working together. Nothing magic, just a huge physical system.",
-      "tts_text": "So the internet is cables, servers, and shared rules working together. Nothing magic, just a huge physical system.",
+      "text": "Итак, Интернет - это кабели, серверы и общие правила, работающие сообща. Ничего волшебного, просто огромная физическая система.",
+      "tts_text": "Итак, Интернет - это кабели, серверы и общие правила, работающие сообща. Ничего волшебного, просто огромная физическая система.",
       "ill_params": {
-        "steps": ["Cables", "Servers", "Rules", "Internet"],
+        "steps": ["Кабели", "Серверы", "Правила", "Интернет"],
         "layout": "horizontal",
         "icons": ["in", "proc", "proc", "out"],
         "pulse_steps": [0, 1, 2, 3]
@@ -151,11 +151,11 @@
     {
       "key": "outro_next",
       "ill": "outro",
-      "title": "NEXT: FINDING EACH OTHER",
+      "title": "ДАЛЕЕ: КАК НАЙТИ ДРУГ ДРУГА",
       "tag": "how machines locate peers",
       "color": [34, 211, 238],
-      "text": "But how do all those computers actually find each other? That is the next step. Subscribe so you do not miss it.",
-      "tts_text": "But how do all those computers actually find each other? That is the next step. Subscribe so you do not miss it."
+      "text": "Но как все эти компьютеры на самом деле находят друг друга? Это следующий шаг. Подпишитесь, чтобы не пропустить это.",
+      "tts_text": "Но как все эти компьютеры на самом деле находят друг друга? Это следующий шаг. Подпишитесь, чтобы не пропустить это."
     }
   ]
 }

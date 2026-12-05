@@ -1,0 +1,144 @@
+1
+00:00:00,000 --> 00:00:02,056
+Your favorite video travels through
+
+2
+00:00:02,056 --> 00:00:03,454
+the ocean before it reaches
+
+3
+00:00:03,454 --> 00:00:04,418
+your screen.
+
+4
+00:00:04,418 --> 00:00:05,946
+Here is how.
+
+5
+00:00:05,946 --> 00:00:07,613
+The internet is not magic
+
+6
+00:00:07,613 --> 00:00:08,600
+or a cloud.
+
+7
+00:00:08,600 --> 00:00:10,071
+Data travels as light through
+
+8
+00:00:10,071 --> 00:00:11,504
+physical cables lying on the
+
+9
+00:00:11,504 --> 00:00:12,285
+ocean floor,
+
+10
+00:00:12,285 --> 00:00:14,132
+connecting continents.
+
+11
+00:00:14,132 --> 00:00:15,432
+Once on land,
+
+12
+00:00:15,432 --> 00:00:16,890
+the data hops between many
+
+13
+00:00:16,890 --> 00:00:17,774
+computers.
+
+14
+00:00:17,774 --> 00:00:19,232
+Each device is a node,
+
+15
+00:00:19,232 --> 00:00:20,690
+and together they form one
+
+16
+00:00:20,690 --> 00:00:22,665
+giant global network.
+
+17
+00:00:22,665 --> 00:00:24,023
+The cloud is not floating
+
+18
+00:00:24,023 --> 00:00:24,777
+in the sky.
+
+19
+00:00:24,777 --> 00:00:25,696
+It is rows of physical
+
+20
+00:00:25,696 --> 00:00:26,606
+servers in buildings,
+
+21
+00:00:26,606 --> 00:00:28,458
+humming with power and heat.
+
+22
+00:00:28,458 --> 00:00:30,071
+Your phone and a server
+
+23
+00:00:30,071 --> 00:00:32,066
+exchange messages back and forth.
+
+24
+00:00:32,066 --> 00:00:33,486
+They follow shared rules so
+
+25
+00:00:33,486 --> 00:00:34,984
+both sides understand what is
+
+26
+00:00:34,984 --> 00:00:36,125
+sent.
+
+27
+00:00:36,125 --> 00:00:38,107
+So the internet is cables,
+
+28
+00:00:38,107 --> 00:00:38,716
+servers,
+
+29
+00:00:38,716 --> 00:00:40,876
+and shared rules working together.
+
+30
+00:00:40,876 --> 00:00:41,803
+Nothing magic,
+
+31
+00:00:41,803 --> 00:00:44,214
+just a huge physical system.
+
+32
+00:00:44,214 --> 00:00:45,584
+But how do all those
+
+33
+00:00:45,584 --> 00:00:47,432
+computers actually find each other?
+
+34
+00:00:47,432 --> 00:00:48,826
+That is the next step.
+
+35
+00:00:48,826 --> 00:00:49,951
+Subscribe so you do not
+
+36
+00:00:49,951 --> 00:00:51,184
+miss it.
+
